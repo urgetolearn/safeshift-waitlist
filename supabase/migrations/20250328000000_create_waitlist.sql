@@ -16,6 +16,7 @@ alter table public.waitlist enable row level security;
 
 -- Inserts from the API using NEXT_PUBLIC_SUPABASE_ANON_KEY (anon role).
 -- Service role key bypasses RLS and does not need this policy.
+drop policy if exists "waitlist_insert_anon" on public.waitlist;
 create policy "waitlist_insert_anon"
   on public.waitlist
   for insert
@@ -24,3 +25,5 @@ create policy "waitlist_insert_anon"
 
 -- Do not expose reads to the public internet via anon.
 -- View signups in Dashboard → Table Editor (uses your admin session).
+
+notify pgrst, 'reload schema';
