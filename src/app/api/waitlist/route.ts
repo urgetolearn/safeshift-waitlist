@@ -1,5 +1,5 @@
-import { createClient } from "@supabase/supabase-js";
 import { NextResponse } from "next/server";
+import { getWaitlistSupabase } from "@/lib/supabase-waitlist";
 
 const DISCOMFORT_OPTIONS = [
   "Late night",
@@ -52,12 +52,9 @@ export async function POST(request: Request) {
   const discomfort_situation = body.discomfort_situation!.trim();
   const timestamp = new Date().toISOString();
 
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
-  const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
-  const key = serviceKey || anonKey;
+  const supabase = getWaitlistSupabase();
 
-  if (!url || !key) {
+  if (!supabase) {
     console.log("[waitlist] Supabase not configured — payload:", {
       name,
       email,
@@ -68,7 +65,6 @@ export async function POST(request: Request) {
     return NextResponse.json({ ok: true, mode: "console" });
   }
 
-  const supabase = createClient(url, key);
   const { error } = await supabase.from("waitlist").insert({
     name,
     email,
